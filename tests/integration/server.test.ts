@@ -8,14 +8,18 @@ beforeEach(async () => {
 afterEach(async () => h.close());
 
 describe('MCP surface', () => {
-  it('lists the phase 2 tools with descriptions and annotations', async () => {
+  it('lists every tool with descriptions and annotations', async () => {
     const { tools } = await h.client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
+      'add_material',
       'create_cards',
       'delete_card',
       'get_due_cards',
+      'get_material',
+      'list_materials',
       'list_topics',
       'record_review',
+      'search_material',
       'update_card',
     ]);
     for (const tool of tools) {

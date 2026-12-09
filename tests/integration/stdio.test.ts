@@ -17,7 +17,11 @@ describe('stdio server process', () => {
     const transport = new StdioClientTransport({
       command: process.execPath,
       args: [tsx, resolve(root, 'src', 'index.ts')],
-      env: { ...getDefaultEnvironment(), RECALL_DB_PATH: join(dir, 'data', 'recall.db') },
+      env: {
+        ...getDefaultEnvironment(),
+        RECALL_DB_PATH: join(dir, 'data', 'recall.db'),
+        RECALL_SKIP_WARMUP: '1',
+      },
       stderr: 'pipe',
     });
     client = new Client({ name: 'stdio-test', version: '1.0.0' });

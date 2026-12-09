@@ -47,6 +47,23 @@ Recall uses SM-2 as published by SuperMemo:
 - On a fail the card restarts at 1 day with its repetition count reset.
 - EF is updated after every review and never drops below 1.3.
 
+## Ingestion
+
+- Supported inputs: `.md`/`.markdown`, `.txt`, `.pdf` (text layer via `unpdf`), or pasted text. Files are capped at 25 MB.
+- `RECALL_ALLOWED_DIRS` (path-list) optionally restricts which directories `add_material` may read.
+- The chunker is markdown-aware: chunks never cross a heading, each starts with its heading path
+  (for example `Cell Biology > Organelles`), paragraphs are packed together, and only oversized
+  paragraphs are split by sentence. Consecutive chunks overlap by about 30 tokens.
+- Chunks target at most about 220 tokens so they fit the 256-token window of `all-MiniLM-L6-v2`.
+- Re-adding identical content to the same topic is a no-op (SHA-256 of the normalised text).
+
+## Embeddings
+
+`Xenova/all-MiniLM-L6-v2` (384 dimensions, 8-bit quantised) runs locally through transformers.js.
+It downloads once (about 25 MB) to `~/.recall/models` (override with `RECALL_MODEL_CACHE`), and the
+server starts loading it in the background at launch. Each vector is stored with its model id
+so vectors from different models are never compared.
+
 ## Search
 
 Vectors are stored as BLOBs and searched with brute-force cosine similarity in JavaScript.

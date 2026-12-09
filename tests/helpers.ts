@@ -2,6 +2,7 @@ import { Client, InMemoryTransport } from '@modelcontextprotocol/client';
 import { createServices, type Services } from '../src/core/services/index.js';
 import { openDatabase, type Db } from '../src/core/storage/db.js';
 import { createServer } from '../src/mcp/server.js';
+import { FakeEmbedder } from './fake-embedder.js';
 
 export const T0 = Date.UTC(2026, 0, 1, 9, 0, 0);
 export const DAY = 24 * 60 * 60 * 1000;
@@ -18,13 +19,25 @@ export class FakeClock {
 export interface Harness {
   db: Db;
   clock: FakeClock;
+  embedder: FakeEmbedder;
   services: Services;
 }
 
-export function createHarness(): Harness {
+export function createHarness(options: { allowedDirs?: string[] } = {}): Harness {
   const db = openDatabase({ path: ':memory:' });
   const clock = new FakeClock();
-  return { db, clock, services: createServices({ db, clock: clock.read }) };
+  const embedder = new FakeEmbedder();
+  return {
+    db,
+    clock,
+    embedder,
+    services: createServices({
+      db,
+      clock: clock.read,
+      embedder,
+      materials: { allowedDirs: options.allowedDirs },
+    }),
+  };
 }
 
 /** Insert a material with chunks directly, until ingestion exists. Returns chunk ids. */

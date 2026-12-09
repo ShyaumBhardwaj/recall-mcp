@@ -32,3 +32,21 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  model:
+    name: Real embedding model
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: ~/.recall/models
+          key: recall-models-${{ hashFiles('src/core/embeddings/transformers.ts') }}
+      - run: npm ci --ignore-scripts
+      - run: npx vitest run tests/model
+        env:
+          RECALL_MODEL_TESTS: '1'
