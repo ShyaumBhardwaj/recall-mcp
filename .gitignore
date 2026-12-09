@@ -1,0 +1,27 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+
+# Local data: never commit your study database
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.recall/
+
+# Embedding model cache
+.cache/
+models/
+
+# Secrets and env
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
