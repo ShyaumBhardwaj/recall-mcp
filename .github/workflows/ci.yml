@@ -23,16 +23,10 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: npm
-      # Node's bundled node-gyp does not recognise the Visual Studio on current
-      # Windows runners, and npm runs it even though better-sqlite3 ships a
-      # prebuilt binary. A current node-gyp handles it.
-      - name: Use current node-gyp (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          npm install -g node-gyp@latest
-          "npm_config_node_gyp=$(npm prefix -g)\node_modules\node-gyp\bin\node-gyp.js" >> $env:GITHUB_ENV
-      - run: npm ci
+      # better-sqlite3 ships prebuilt binaries, but npm still runs node-gyp for it,
+      # which fails on runners whose Visual Studio node-gyp cannot detect.
+      # No dependency needs an install script, so skip them.
+      - run: npm ci --ignore-scripts
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
