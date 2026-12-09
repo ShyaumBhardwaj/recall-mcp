@@ -1,0 +1,61 @@
+{
+  "name": "recall-mcp",
+  "version": "0.1.0",
+  "description": "An MCP server that turns Claude into a spaced-repetition tutor.",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsx src/index.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ShyaumBhardwaj/recall-mcp.git"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "spaced-repetition",
+    "sm-2",
+    "flashcards",
+    "claude"
+  ],
+  "author": "Shyaum Bhardwaj",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/ShyaumBhardwaj/recall-mcp/issues"
+  },
+  "homepage": "https://github.com/ShyaumBhardwaj/recall-mcp#readme",
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^22.20.7",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "bin": {
+    "recall-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "dist/index.js"
+}
