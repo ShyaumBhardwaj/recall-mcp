@@ -1,0 +1,61 @@
+# Recall design
+
+## Layers
+
+```
+src/
+  core/        Pure domain logic and storage. No MCP imports.
+    scheduler/   SM-2 algorithm (pure, no I/O, clock passed in)
+    storage/     SQLite connection, migrations, repositories
+    ingestion/   Loaders (markdown, pdf, text) and the chunker
+    embeddings/  Embedder interface + local transformers.js model
+    search/      Cosine similarity search over stored vectors
+    stats/       Accuracy, streaks, weak topics, forecasting
+    services/    Use cases the MCP tools call
+  mcp/         MCP server: tool and prompt definitions (Zod schemas + handlers)
+  transports/  stdio today; streamable HTTP can be added alongside
+  config.ts    Runtime configuration from environment variables
+  index.ts     CLI entry point
+```
+
+The MCP layer only translates between MCP requests and service calls, so the core can be
+reused by another transport (for example a hosted HTTP version) without changes.
+
+## Data model
+
+All timestamps are Unix epoch milliseconds. See `src/core/storage/migrations/` for the exact DDL.
+
+| Table               | Purpose                                                                 |
+| ------------------- | ----------------------------------------------------------------------- |
+| `topics`            | Subjects of study. Names are unique, case-insensitive.                  |
+| `materials`         | One row per ingested document. Duplicate content per topic is rejected. |
+| `chunks`            | Pieces of a material with a Float32 embedding (BLOB).                   |
+| `cards`             | Flashcards with their current SM-2 state and next due time.             |
+| `card_sources`      | Many-to-many link from cards to the chunks they were generated from.    |
+| `reviews`           | Append-only review log. Stats and streaks are derived from it.          |
+| `schema_migrations` | Applied migration versions.                                             |
+
+Deleting a material removes its chunks but keeps the cards made from them. Deleting a card
+removes its review history.
+
+## Scheduling
+
+Recall uses SM-2 as published by SuperMemo:
+
+- Grades 0 to 5. A grade of 3 or more is a pass.
+- On a pass the interval goes 1 day, 6 days, then `previous interval × EF` (rounded).
+- On a fail the card restarts at 1 day with its repetition count reset.
+- EF is updated after every review and never drops below 1.3.
+
+## Search
+
+Vectors are stored as BLOBs and searched with brute-force cosine similarity in JavaScript.
+At personal scale (tens of thousands of chunks) this is fast and avoids a native extension.
+The search sits behind an interface so `sqlite-vec` can replace it later.
+
+## MCP surface
+
+Tools: `add_material`, `list_materials`, `get_material`, `search_material`, `create_cards`,
+`update_card`, `delete_card`, `get_due_cards`, `record_review`, `get_stats`, `list_topics`.
+
+Prompt: `quiz`, which runs the quiz loop (fetch due cards, ask, grade, record).
