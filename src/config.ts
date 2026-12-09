@@ -1,5 +1,6 @@
 import { homedir } from 'node:os';
 import { delimiter, isAbsolute, join, resolve } from 'node:path';
+import { isValidTimeZone } from './core/stats/stats.js';
 
 export interface Config {
   /** Absolute path to the SQLite database file, or ':memory:'. */
@@ -11,6 +12,8 @@ export interface Config {
    * Unset means any readable file with an allowed extension.
    */
   readonly allowedDirs: readonly string[] | undefined;
+  /** IANA time zone used for day boundaries (streaks, forecasts). */
+  readonly timeZone: string;
 }
 
 export const RECALL_HOME = join(homedir(), '.recall');
@@ -36,5 +39,17 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     dbPath: !db ? DEFAULT_DB_PATH : db === ':memory:' ? db : expandPath(db),
     modelCacheDir: models ? expandPath(models) : DEFAULT_MODEL_CACHE_DIR,
     allowedDirs: allowed && allowed.length > 0 ? allowed : undefined,
+    timeZone: resolveTimeZone(env.RECALL_TIMEZONE),
   };
+}
+
+function resolveTimeZone(raw: string | undefined): string {
+  const tz = raw?.trim();
+  if (!tz) return Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (!isValidTimeZone(tz)) {
+    throw new Error(
+      `RECALL_TIMEZONE "${tz}" is not a valid IANA time zone (e.g. "Europe/London").`,
+    );
+  }
+  return tz;
 }

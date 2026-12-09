@@ -11,7 +11,12 @@ async function main(): Promise<void> {
   const db = openDatabase({ path: config.dbPath });
   const embedder = new TransformersEmbedder({ cacheDir: config.modelCacheDir });
   const server = createServer({
-    services: createServices({ db, embedder, materials: { allowedDirs: config.allowedDirs } }),
+    services: createServices({
+      db,
+      embedder,
+      timeZone: config.timeZone,
+      materials: { allowedDirs: config.allowedDirs },
+    }),
   });
 
   const shutdown = async () => {

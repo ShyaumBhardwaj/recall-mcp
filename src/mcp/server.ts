@@ -5,6 +5,7 @@ import { registerQuizPrompt } from './prompts/quiz.js';
 import { stderrLogger, type Logger } from './result.js';
 import { registerCardTools } from './tools/cards.js';
 import { registerMaterialTools } from './tools/materials.js';
+import { registerStatsTools } from './tools/stats.js';
 import { registerTopicTools } from './tools/topics.js';
 
 export interface CreateServerOptions {
@@ -28,6 +29,7 @@ export function createServer({ services, logger = stderrLogger }: CreateServerOp
   registerMaterialTools(server, services, logger);
   registerCardTools(server, services, logger);
   registerTopicTools(server, services, logger);
+  registerStatsTools(server, services, logger);
   registerQuizPrompt(server);
   return server;
 }
