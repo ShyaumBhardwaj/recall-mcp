@@ -16,6 +16,7 @@ describe('MCP surface', () => {
       'delete_card',
       'get_due_cards',
       'get_material',
+      'get_stats',
       'list_materials',
       'list_topics',
       'record_review',

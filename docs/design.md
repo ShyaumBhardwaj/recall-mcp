@@ -70,6 +70,21 @@ Vectors are stored as BLOBs and searched with brute-force cosine similarity in J
 At personal scale (tens of thousands of chunks) this is fast and avoids a native extension.
 The search sits behind an interface so `sqlite-vec` can replace it later.
 
+## Statistics
+
+`get_stats` is computed by pure functions in `src/core/stats/` from the card table and review log:
+
+- **Card stages:** new, young (interval under 21 days), mature (21 days or more), suspended.
+- **Accuracy:** share of reviews graded 3 or higher, today and over 7 days, 30 days and all time.
+- **Streak:** consecutive local calendar days with at least one review. Day boundaries use
+  `RECALL_TIMEZONE` (default: the system time zone).
+- **Forecast:** cards due now, in 24 hours, in 7 days, and per day for the next week.
+- **Weakest topics:** topics with at least 5 reviews in the last 30 days, ranked by
+  `0.8 × error rate + 0.2 × ease penalty`.
+- **At risk:** reviewed cards that are overdue or due within a day, ranked by elapsed time divided
+  by their interval (how far past schedule the memory is), then by lowest ease.
+- **Trouble cards:** cards failed 3 or more times, which usually need rewording or splitting.
+
 ## MCP surface
 
 Tools: `add_material`, `list_materials`, `get_material`, `search_material`, `create_cards`,

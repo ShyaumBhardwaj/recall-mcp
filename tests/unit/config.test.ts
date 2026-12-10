@@ -13,6 +13,7 @@ describe('loadConfig', () => {
       dbPath: DEFAULT_DB_PATH,
       modelCacheDir: DEFAULT_MODEL_CACHE_DIR,
       allowedDirs: undefined,
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     });
     expect(DEFAULT_DB_PATH).toMatch(/\.recall[\\/]recall\.db$/);
   });
@@ -40,6 +41,13 @@ describe('loadConfig', () => {
     });
     expect(config.modelCacheDir).toBe(expandPath('/tmp/models'));
     expect(config.allowedDirs).toEqual([expandPath(a), expandPath(b)]);
+  });
+});
+
+describe('RECALL_TIMEZONE', () => {
+  it('accepts IANA zones and rejects junk', () => {
+    expect(loadConfig({ RECALL_TIMEZONE: 'Asia/Kolkata' }).timeZone).toBe('Asia/Kolkata');
+    expect(() => loadConfig({ RECALL_TIMEZONE: 'Mars/Olympus' })).toThrow(/not a valid IANA/);
   });
 });
 

@@ -23,7 +23,9 @@ export interface Harness {
   services: Services;
 }
 
-export function createHarness(options: { allowedDirs?: string[] } = {}): Harness {
+export function createHarness(
+  options: { allowedDirs?: string[]; timeZone?: string } = {},
+): Harness {
   const db = openDatabase({ path: ':memory:' });
   const clock = new FakeClock();
   const embedder = new FakeEmbedder();
@@ -36,6 +38,7 @@ export function createHarness(options: { allowedDirs?: string[] } = {}): Harness
       clock: clock.read,
       embedder,
       materials: { allowedDirs: options.allowedDirs },
+      timeZone: options.timeZone ?? 'UTC',
     }),
   };
 }
