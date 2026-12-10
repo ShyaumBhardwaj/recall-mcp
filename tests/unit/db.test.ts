@@ -76,7 +76,10 @@ describe('openDatabase', () => {
 
   it('records the applied migrations', () => {
     const rows = open().prepare('SELECT version, name FROM schema_migrations').all();
-    expect(rows).toEqual([{ version: 1, name: 'init' }]);
+    expect(rows).toEqual([
+      { version: 1, name: 'init' },
+      { version: 2, name: 'embedding_model' },
+    ]);
   });
 
   it('creates the parent directory for a file database and reopens it safely', () => {
@@ -106,9 +109,9 @@ describe('migrate', () => {
     const d = open();
     const next = [
       ...migrations,
-      { version: 2, name: 'extra', sql: 'CREATE TABLE extra (id INTEGER)' },
+      { version: 3, name: 'extra', sql: 'CREATE TABLE extra (id INTEGER)' },
     ];
-    expect(migrate(d, next)).toEqual([2]);
+    expect(migrate(d, next)).toEqual([3]);
     expect(tables(d)).toContain('extra');
   });
 
@@ -116,11 +119,11 @@ describe('migrate', () => {
     const d = open();
     const broken = [
       ...migrations,
-      { version: 2, name: 'broken', sql: 'CREATE TABLE half (id INTEGER); SELECT * FROM nope;' },
+      { version: 3, name: 'broken', sql: 'CREATE TABLE half (id INTEGER); SELECT * FROM nope;' },
     ];
     expect(() => migrate(d, broken)).toThrow();
     expect(tables(d)).not.toContain('half');
-    expect(d.prepare('SELECT MAX(version) AS v FROM schema_migrations').get()).toEqual({ v: 1 });
+    expect(d.prepare('SELECT MAX(version) AS v FROM schema_migrations').get()).toEqual({ v: 2 });
   });
 
   it('refuses a database newer than the code', () => {

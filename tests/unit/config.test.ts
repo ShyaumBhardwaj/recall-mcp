@@ -1,15 +1,24 @@
-import { isAbsolute } from 'node:path';
+import { delimiter, isAbsolute, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_DB_PATH, loadConfig } from '../../src/config.js';
+import {
+  DEFAULT_DB_PATH,
+  DEFAULT_MODEL_CACHE_DIR,
+  expandPath,
+  loadConfig,
+} from '../../src/config.js';
 
 describe('loadConfig', () => {
-  it('defaults to ~/.recall/recall.db', () => {
-    expect(loadConfig({}).dbPath).toBe(DEFAULT_DB_PATH);
+  it('uses defaults under ~/.recall', () => {
+    expect(loadConfig({})).toEqual({
+      dbPath: DEFAULT_DB_PATH,
+      modelCacheDir: DEFAULT_MODEL_CACHE_DIR,
+      allowedDirs: undefined,
+    });
     expect(DEFAULT_DB_PATH).toMatch(/\.recall[\\/]recall\.db$/);
   });
 
-  it('ignores a blank RECALL_DB_PATH', () => {
-    expect(loadConfig({ RECALL_DB_PATH: '  ' }).dbPath).toBe(DEFAULT_DB_PATH);
+  it('ignores blank values', () => {
+    expect(loadConfig({ RECALL_DB_PATH: '  ', RECALL_ALLOWED_DIRS: ' ' })).toEqual(loadConfig({}));
   });
 
   it('resolves a relative RECALL_DB_PATH to an absolute path', () => {
@@ -20,5 +29,28 @@ describe('loadConfig', () => {
 
   it('passes :memory: through', () => {
     expect(loadConfig({ RECALL_DB_PATH: ':memory:' }).dbPath).toBe(':memory:');
+  });
+
+  it('reads the model cache and allowed directories', () => {
+    const a = join('/', 'notes');
+    const b = join('/', 'books');
+    const config = loadConfig({
+      RECALL_MODEL_CACHE: '/tmp/models',
+      RECALL_ALLOWED_DIRS: `${a}${delimiter} ${b} ${delimiter}`,
+    });
+    expect(config.modelCacheDir).toBe(expandPath('/tmp/models'));
+    expect(config.allowedDirs).toEqual([expandPath(a), expandPath(b)]);
+  });
+});
+
+describe('expandPath', () => {
+  it('expands ~', () => {
+    expect(expandPath('~/notes/a.md', '/home/me')).toBe(join('/home/me', 'notes/a.md'));
+    expect(expandPath('~', '/home/me')).toBe(join('/home/me'));
+  });
+
+  it('leaves absolute paths alone', () => {
+    const p = join(process.cwd(), 'x.md');
+    expect(expandPath(p)).toBe(p);
   });
 });
