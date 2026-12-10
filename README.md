@@ -11,8 +11,7 @@ you are weak at and what you are about to forget.
 Everything runs locally and for free: SQLite for storage, a small embedding model on your own
 machine for semantic search, and no paid APIs. Your data never leaves your computer.
 
-<!-- TODO: replace with a recording of a real session -->
-<p align="center"><em>Demo GIF coming soon</em><br><code>docs/demo.gif</code></p>
+![Recall demo](docs/demo.gif)
 
 ## What a session looks like
 
